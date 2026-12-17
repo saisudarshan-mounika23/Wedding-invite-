@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sai Sudarshan & Mounika — Wedding Invitation</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      background-color: #260508;
+      font-family: Georgia, serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    #sound-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 9999;
+      background: rgba(65, 10, 15, 0.92);
+      color: #f7d98c;
+      border: 1.5px solid #d4af37;
+      border-radius: 50px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    #invite-wrapper {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background: #2b060a;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      display: block;
+      overflow: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .screen img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Full screen clickable button for Screens 1, 2, 4 */
+    .full-tap-btn {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    /* Scroll Down indicator for Screens 3 & 5 */
+    .scroll-cue {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(54, 7, 11, 0.88);
+      color: #fae09e;
+      border: 1px solid #d4af37;
+      padding: 6px 16px;
+      border-radius: 25px;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      z-index: 20;
+      pointer-events: none;
+      animation: bounce 1.6s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -6px); }
+    }
+
+    /* Invisible exact hotspots over your image buttons */
+    .hotspot {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      cursor: pointer;
+      z-index: 30;
+      border-radius: 30px;
+      background: transparent;
+      border: none;
+      display: block;
+    }
+
+    /* Screen 6: GET DIRECTIONS button */
+    #btn-directions {
+      top: 45.0%;
+      width: 60%;
+      height: 8.5%;
+    }
+
+    /* Screen 7: BLESS THE COUPLE button */
+    #btn-bless {
+      top: 43.0%;
+      width: 64%;
+      height: 9.0%;
+    }
+
+    /* Screen 7: ADD TO GOOGLE CALENDAR button */
+    #btn-calendar {
+      top: 54.0%;
+      width: 62%;
+      height: 6.0%;
+    }
+
+    /* Screen 7: SHARE INVITE button */
+    #btn-share {
+      top: 63.0%;
+      width: 56%;
+      height: 7.5%;
+    }
+
+    #toast-note {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(58, 8, 12, 0.96);
+      color: #ffe8ad;
+      border: 1.5px solid #d4af37;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 13px;
+      text-align: center;
+      z-index: 9999;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+      display: none;
+      max-width: 88%;
+    }
+
+    .petal {
+      position: fixed;
+      top: -40px;
+      font-size: 24px;
+      z-index: 9998;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-40px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(360deg); opacity: 0.2; }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bg-music" src="song.mp3" loop preload="auto"></audio>
+
+  <button id="sound-btn" type="button">🔇 Tap for Sound</button>
+  <div id="toast-note"></div>
+
+  <div id="invite-wrapper">
+
+    <!-- SCREEN 1 -->
+    <div class="screen" id="screen-1">
+      <img src="1.png" alt="Screen 1" />
+      <button type="button" class="full-tap-btn" id="tap-1" aria-label="Open Invitation"></button>
+    </div>
+
+    <!-- SCREEN 2 -->
+    <div class="screen hidden" id="screen-2">
+      <img src="2.png" alt="Screen 2" />
+      <button type="button" class="full-tap-btn" id="tap-2" aria-label="Receive Invitation"></button>
+    </div>
+
+    <!-- SCREEN 3 -->
+    <div class="screen hidden" id="screen-3">
+      <img src="3.png" alt="Screen 3" />
+      <div class="scroll-cue">Scroll Down ↓</div>
+    </div>
+
+    <!-- SCREEN 4 -->
+    <div class="screen hidden" id="screen-4">
+      <img src="4.png" alt="Screen 4" />
+      <button type="button" class="full-tap-btn" id="tap-4" aria-label="Open Seal"></button>
+    </div>
+
+    <!-- SCREEN 5 -->
+    <div class="screen hidden" id="screen-5">
+      <img src="5.png" alt="Screen 5" />
+      <div class="scroll-cue">Scroll Down ↓</div>
+    </div>
+
+    <!-- SCREEN 6 -->
+    <div class="screen hidden" id="screen-6">
+      <img src="6.png" alt="Screen 6" />
+      <a
+        id="btn-directions"
+        class="hotspot"
+        href="https://maps.app.goo.gl/uVqHuafgXwQmfUbZA"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Get Directions"
+      ></a>
+    </div>
+
+    <!-- SCREEN 7 -->
+    <div class="screen hidden" id="screen-7">
+      <img src="7.png" alt="Screen 7" />
+      <button type="button" id="btn-bless" class="hotspot" aria-label="Bless the Couple"></button>
+      <a
+        id="btn-calendar"
+        class="hotspot"
+        href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Sai+Sudarshan+%26+Mounika+Wedding&dates=20261223T033900Z/20261223T063900Z&details=Sumuhurtham:+09:09+AM+(Makara+Lagnam)+at+Bhavani+Function+Hall,+Chincholi+Road,+Tandur.+Map:+https://maps.app.goo.gl/uVqHuafgXwQmfUbZA&location=Bhavani+Function+Hall,+Chincholi+Road,+Tandur,+Telangana"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Add to Google Calendar"
+      ></a>
+      <button type="button" id="btn-share" class="hotspot" aria-label="Share Invite"></button>
+    </div>
+
+    <!-- SCREEN 8 -->
+    <div class="screen hidden" id="screen-8">
+      <img src="8.png" alt="Screen 8" />
+    </div>
+
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      var music = document.getElementById('bg-music');
+      var soundBtn = document.getElementById('sound-btn');
+      var toast = document.getElementById('toast-note');
+      var isPlaying = false;
+      var toastTimer;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.style.display = 'none';
+        }, 4000);
+      }
+
+      function playSong() {
+        if (!isPlaying && music) {
+          var p = music.play();
+          if (p && p.then) {
+            p.then(function () {
+              isPlaying = true;
+              soundBtn.textContent = '🔊 Sound On';
+            }).catch(function () {});
+          }
+        }
+      }
+
+      soundBtn.addEventListener('click', function () {
+        if (isPlaying) {
+          music.pause();
+          isPlaying = false;
+          soundBtn.textContent = '🔇 Sound Off';
+        } else {
+          music.play().then(function () {
+            isPlaying = true;
+            soundBtn.textContent = '🔊 Sound On';
+          }).catch(function () {
+            showToast('⚠️ Check song.mp3 file in folder');
+          });
+        }
+      });
+
+      document.getElementById('tap-1').addEventListener('click', function () {
+        playSong();
+        var s2 = document.getElementById('screen-2');
+        s2.classList.remove('hidden');
+        s2.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('tap-2').addEventListener('click', function () {
+        playSong();
+        var s3 = document.getElementById('screen-3');
+        var s4 = document.getElementById('screen-4');
+        s3.classList.remove('hidden');
+        s4.classList.remove('hidden');
+        s3.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('tap-4').addEventListener('click', function () {
+        playSong();
+        ['screen-5', 'screen-6', 'screen-7', 'screen-8'].forEach(function (id) {
+          document.getElementById(id).classList.remove('hidden');
+        });
+        document.getElementById('screen-5').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('btn-bless').addEventListener('click', function () {
+        showToast('🌺 Thank you so much for your warm blessings! — Sai Sudarshan & Mounika');
+        var flowers = ['🌸', '🌺', '🌼', '🌹', '🏵️', '✨'];
+        for (var i = 0; i < 36; i++) {
+          (function (idx) {
+            setTimeout(function () {
+              var petal = document.createElement('div');
+              petal.className = 'petal';
+              petal.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+              petal.style.left = Math.random() * 100 + 'vw';
+              petal.style.animationDuration = (2.5 + Math.random() * 2.5) + 's';
+              petal.style.fontSize = (20 + Math.random() * 14) + 'px';
+              document.body.appendChild(petal);
+              setTimeout(function () { petal.remove(); }, 5200);
+            }, idx * 70);
+          })(i);
+        }
+      });
+
+      document.getElementById('btn-share').addEventListener('click', function () {
+        var url = window.location.href;
+        if (navigator.share) {
+          navigator.share({
+            title: 'Sai Sudarshan & Mounika — Wedding Invitation',
+            text: 'You are cordially invited to the wedding of Sai Sudarshan & Mounika on 23 Dec 2026 at 09:09 AM!',
+            url: url
+          }).catch(function () {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(function () {
+            showToast('🔗 Invitation link copied! Paste and share on WhatsApp.');
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
